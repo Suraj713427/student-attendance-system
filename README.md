@@ -44,10 +44,7 @@ A real-time, AI-powered facial recognition attendance system built with **Python
 
 ---
 
-**Quick Start**
 
-* **Step 1: Clone the Repository**
-  ```bash
   git clone [https://github.com/Suraj713427/student-attendance-system.git](https://github.com/Suraj713427/student-attendance-system.git)
   cd student-attendance-system
   cd SIH_2K25
