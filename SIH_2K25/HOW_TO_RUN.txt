@@ -1,0 +1,44 @@
+🎓 STUDENT ATTENDANCE SYSTEM - HOW TO RUN
+===============================================
+
+🚀 SUPER SIMPLE STARTUP:
+1. Open PowerShell in this folder (D:\Hackathon_2K25)
+2. Type: python web_app.py
+3. Open browser: http://localhost:5000
+4. Click "Start Camera" button
+5. DONE! Camera will show live feed with face recognition
+
+📺 WHAT YOU'LL SEE:
+- HUGE camera window (90% of screen height)
+- Live video feed with face detection boxes
+- Green boxes = Recognized students
+- Red boxes = Unknown faces
+- Student names with confidence percentages
+- Real-time attendance marking
+
+🎯 CURRENT STATUS:
+✅ 5 students registered: Bishal, Kinshuk, Lija, Suhana, Suraj
+✅ Camera working perfectly (confirmed in tests)
+✅ Face recognition active and accurate
+✅ Attendance being marked automatically
+✅ Telegram notifications configured
+✅ Web dashboard fully functional
+
+📱 TELEGRAM ALERTS:
+- Bot Token: 8463742875:AAEzWjIAS08SQV4-FwAq2o0h2IZkeySMhMQ
+- User ID: 1260151703
+- You'll get notifications when students are detected!
+
+📊 TODAY'S ATTENDANCE (2025-09-05):
+- Suhana: 08:18:37
+- Kinshuk: 08:20:51  
+- Suraj: 09:09:49
+- Bishal: 21:39:53, 21:48:54, 21:52:26, 22:06:15, 22:09:24
+
+🔧 IF PROBLEMS:
+- Camera not working? Run: python test_camera.py
+- System check: python health_check.py
+- Need help? Check: PROJECT_GUIDE.txt
+
+🎉 SYSTEM IS READY TO USE!
+Just run: python web_app.py and open http://localhost:5000

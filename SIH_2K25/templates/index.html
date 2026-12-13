@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Attendance System - Dashboard</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Custom CSS -->
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-user-graduate me-2"></i>
+                Student Attendance System
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#dashboard">
+                            <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#attendance">
+                            <i class="fas fa-calendar-check me-1"></i>Attendance
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#students">
+                            <i class="fas fa-users me-1"></i>Students
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#gallery">
+                            <i class="fas fa-images me-1"></i>Gallery
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container-fluid mt-4">
+        <!-- System Status Alert -->
+        <div id="systemAlert" class="alert alert-info alert-dismissible fade show" role="alert">
+            <i class="fas fa-info-circle me-2"></i>
+            <span id="systemStatus">Loading system information...</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="content-section">
+            <!-- Live Camera Feed -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card shadow">
+                        <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                            <h6 class="m-0 font-weight-bold text-primary">
+                                <i class="fas fa-video me-2"></i>Live Camera Feed - Face Recognition
+                            </h6>
+                            <div>
+                                <button id="startCameraBtn" class="btn btn-success camera-btn me-2">
+                                    <i class="fas fa-play me-1"></i>Start Camera
+                                </button>
+                                <button id="stopCameraBtn" class="btn btn-danger camera-btn me-2" style="display: none;">
+                                    <i class="fas fa-stop me-1"></i>Stop Camera
+                                </button>
+                                <button id="fullscreenBtn" class="btn btn-info camera-btn" style="display: none;" onclick="toggleFullscreen()">
+                                    <i class="fas fa-expand me-1"></i>Fullscreen
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body text-center">
+                            <div id="cameraContainer" style="display: none;">
+                                <div class="position-relative camera-feed-container">
+                                    <img id="videoFeed" src="/video_feed" class="img-fluid rounded shadow" style="width: 100%; height: 90vh; max-height: 1000px; object-fit: contain; border: 4px solid #4e73df; background: #000;">
+                                    <div class="position-absolute top-0 start-0 m-3">
+                                        <span class="badge bg-danger fs-4 live-indicator">
+                                            <i class="fas fa-circle text-light me-2" style="animation: blink 1s infinite;"></i>
+                                            🔴 LIVE CLASSROOM MONITOR
+                                        </span>
+                                    </div>
+                                    <div class="position-absolute top-0 end-0 m-3">
+                                        <span class="badge bg-success fs-5">
+                                            1280x720 HD • LONG RANGE
+                                        </span>
+                                    </div>
+                                    <div class="position-absolute bottom-0 start-0 m-3">
+                                        <span class="badge bg-warning fs-6">
+                                            <i class="fas fa-users me-1"></i>
+                                            Whole Class Monitoring
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="mt-3">
+                                    <div class="alert alert-info">
+                                        <i class="fas fa-info-circle me-2"></i>
+                                        <strong style="color: #1cc88a;">Green boxes</strong> = Recognized students | 
+                                        <strong style="color: #e74a3b;">Red boxes</strong> = Unknown faces |
+                                        <strong style="color: #f6c23e;">Works from ANY distance</strong> - optimized for classroom monitoring
+                                    </div>
+                                    <div id="cameraLoadingInfo" class="alert alert-warning" style="display: none;">
+                                        <i class="fas fa-hourglass-half me-2"></i>
+                                        <strong>Camera initializing...</strong> Please wait 3 seconds for AI models to load
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="cameraPlaceholder" class="camera-placeholder">
+                                <div class="py-5">
+                                    <i class="fas fa-chalkboard-teacher fa-5x text-primary mb-4" style="opacity: 0.8;"></i>
+                                    <h2 class="text-primary mb-3">🏫 CLASSROOM MONITORING SYSTEM</h2>
+                                    <p class="text-muted fs-4 mb-4">Click "Start Camera" to monitor the entire classroom</p>
+                                    <div class="row justify-content-center">
+                                        <div class="col-md-10">
+                                            <div class="alert alert-success border-0">
+                                                <h5><i class="fas fa-rocket me-2"></i>OPTIMIZED FOR CLASSROOM MONITORING:</h5>
+                                                <div class="row">
+                                                    <div class="col-md-6">
+                                                        <ul class="list-unstyled mb-0">
+                                                            <li><i class="fas fa-check text-success me-2"></i><strong>Long-range detection</strong> - works from ANY distance</li>
+                                                            <li><i class="fas fa-check text-success me-2"></i><strong>Full HD quality</strong> - 1280x720 resolution</li>
+                                                            <li><i class="fas fa-check text-success me-2"></i><strong>30 FPS streaming</strong> - smooth, lag-free</li>
+                                                        </ul>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <ul class="list-unstyled mb-0">
+                                                            <li><i class="fas fa-check text-success me-2"></i><strong>Automatic attendance</strong> - marks when detected</li>
+                                                            <li><i class="fas fa-check text-success me-2"></i><strong>Instant Telegram alerts</strong> - real-time notifications</li>
+                                                            <li><i class="fas fa-check text-success me-2"></i><strong>Whole class coverage</strong> - monitors multiple students</li>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <!-- System Overview Cards -->
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-primary shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                        Total Students
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800" id="totalStudents">
+                                        <i class="fas fa-spinner fa-spin"></i>
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-users fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-success shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                        Today's Attendance
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800" id="todayAttendance">
+                                        <i class="fas fa-spinner fa-spin"></i>
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-calendar-check fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-info shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                        Total Days Tracked
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800" id="totalDays">
+                                        <i class="fas fa-spinner fa-spin"></i>
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-calendar-alt fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-warning shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                        Camera Status
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800" id="cameraStatus">
+                                        <i class="fas fa-spinner fa-spin"></i>
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-video fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="row">
+                <div class="col-xl-8 col-lg-7">
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                            <h6 class="m-0 font-weight-bold text-primary">Attendance Overview</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-area">
+                                <canvas id="attendanceChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-4 col-lg-5">
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                            <h6 class="m-0 font-weight-bold text-primary">Student Distribution</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-pie pt-4 pb-2">
+                                <canvas id="studentChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Attendance Section -->
+        <section id="attendance" class="content-section" style="display: none;">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-calendar-check me-2"></i>Attendance Records
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label for="dateSelector" class="form-label">Select Date:</label>
+                            <select id="dateSelector" class="form-select">
+                                <option value="">Loading dates...</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">&nbsp;</label>
+                            <button class="btn btn-primary d-block" onclick="refreshAttendance()">
+                                <i class="fas fa-sync-alt me-1"></i>Refresh
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-bordered" id="attendanceTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Student Name</th>
+                                    <th>Time</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendanceTableBody">
+                                <tr>
+                                    <td colspan="4" class="text-center">
+                                        <i class="fas fa-spinner fa-spin me-2"></i>Loading attendance data...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Students Section -->
+        <section id="students" class="content-section" style="display: none;">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-users me-2"></i>Student Statistics
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row" id="studentStats">
+                        <div class="col-12 text-center">
+                            <i class="fas fa-spinner fa-spin me-2"></i>Loading student statistics...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Gallery Section -->
+        <section id="gallery" class="content-section" style="display: none;">
+            <div class="row">
+                <!-- Recognized Faces -->
+                <div class="col-lg-8">
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-success">
+                                <i class="fas fa-check-circle me-2"></i>Recognized Faces
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-md-4">
+                                    <select id="studentImageSelector" class="form-select">
+                                        <option value="">Select a student...</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div id="recognizedGallery" class="row">
+                                <div class="col-12 text-center">
+                                    <p class="text-muted">Select a student to view their recognized images</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Unknown Faces -->
+                <div class="col-lg-4">
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-warning">
+                                <i class="fas fa-question-circle me-2"></i>Unknown Faces
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div id="unknownGallery">
+                                <div class="text-center">
+                                    <i class="fas fa-spinner fa-spin me-2"></i>Loading unknown faces...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Image Modal -->
+    <div class="modal fade" id="imageModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="imageModalTitle">Image Preview</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <img id="modalImage" class="img-fluid" src="" alt="Preview">
+                    <p class="mt-3 text-muted" id="imageTimestamp"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

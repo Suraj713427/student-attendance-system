@@ -1,0 +1,16 @@
+﻿venv/
+.venv/
+__pycache__/
+*.pyc
+*.env
+Email.env.com
+*firebase*.json
+*.mp4
+*.MP4
+SIH_2K25/known_videos/
+SIH_2K25/recognized_faces/
+SIH_2K25/unknown_faces/
+SIH_2K25/backups/
+*.db
+*.pickle
+*.zip
